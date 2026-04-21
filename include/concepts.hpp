@@ -8,18 +8,31 @@
 namespace bookdb {
 
 template <typename T>
-concept BookContainerLike = true;
+concept BookContainerLike = requires(T t, bookdb::Book b) {
+    t.clear();
+    t.size();
+    t.begin();
+    t.end();
+    t.rbegin();
+    t.rend();
+    t.push_back(b);
+    t.emplace_back(b);
+};
 
 template <typename T>
-concept BookIterator = true;
+concept BookIterator = std::input_iterator<T>;
 
 template <typename S, typename I>
-concept BookSentinel = true;
+concept BookSentinel = std::sentinel_for<S, I>;
 
 template <typename P>
-concept BookPredicate = true;
+concept BookPredicate = requires(P p, bookdb::Book &book) {
+    { p(book) } -> std::convertible_to<bool>;
+};
 
 template <typename C>
-concept BookComparator = true;
+concept BookComparator = requires(C c, bookdb::Book &lhs, bookdb::Book &rhs) {
+    { c(lhs, rhs) } -> std::convertible_to<bool>;
+};
 
 }  // namespace bookdb
