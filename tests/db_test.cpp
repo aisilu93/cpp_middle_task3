@@ -15,8 +15,8 @@ TEST(BookDatabase, EmptyDatabase) {
 
 TEST(BookDatabase, PushBackAndAccess) {
     BookDatabase db;
-    Book b1("Author1", "Title1", Genre::Fiction, 2000, 4.5, 15);
-    Book b2("Author2", "Title2", Genre::SciFi, 2010, 3.8, 234);
+    Book b1("Author1", "Title1", 2000, Genre::Fiction, 4.5, 15);
+    Book b2("Author2", "Title2", 2010, Genre::SciFi, 3.8, 234);
 
     db.PushBack(b1);
     db.PushBack(b2);
@@ -28,17 +28,17 @@ TEST(BookDatabase, PushBackAndAccess) {
 }
 
 TEST(BookDatabase, InitDuplicateAuthors) {
-    bookdb::BookDatabase db{bookdb::Book{"A", "T1", bookdb::Genre::Fiction, 2000, 4.0, 654},
-                            bookdb::Book{"A", "T2", bookdb::Genre::SciFi, 2010, 3.5, 754},
-                            bookdb::Book{"A", "T3", bookdb::Genre::Mystery, 2020, 5.0, 4}};
+    bookdb::BookDatabase db{bookdb::Book{"A", "T1", 2000, bookdb::Genre::Fiction, 4.0, 654},
+                            bookdb::Book{"A", "T2", 2010, bookdb::Genre::SciFi, 3.5, 754},
+                            bookdb::Book{"A", "T3", 2020, bookdb::Genre::Mystery, 5.0, 4}};
 
     EXPECT_EQ(db.size(), 3u);
     EXPECT_EQ(db.GetAuthors().size(), 1u);
 }
 
 TEST(BookDatabase, InitEdgeValues) {
-    bookdb::BookDatabase db{bookdb::Book{"", "", bookdb::Genre::Unknown, 0, 0.0, 0},
-                            bookdb::Book{"Author", "Title", bookdb::Genre::Fiction, -1000, -1.0, -10}};
+    bookdb::BookDatabase db{bookdb::Book{"", "", 0, bookdb::Genre::Unknown, 0.0, 0},
+                            bookdb::Book{"Author", "Title", -1000, bookdb::Genre::Fiction, -1.0, -10}};
 
     EXPECT_EQ(db.size(), 2u);
 
@@ -51,9 +51,9 @@ TEST(BookDatabase, InitEdgeValues) {
 
 TEST(BookDatabase, GetTopNByRating) {
     bookdb::BookDatabase db;
-    bookdb::Book b1{"A", "T1", bookdb::Genre::Fiction, 2000, 4.0, 1};
-    bookdb::Book b2{"B", "T2", bookdb::Genre::Fiction, 2000, 4.9, 2};
-    bookdb::Book b3{"C", "T3", bookdb::Genre::Fiction, 2000, 3.0, 3};
+    bookdb::Book b1{"A", "T1", 2000, bookdb::Genre::Fiction, 4.0, 1};
+    bookdb::Book b2{"B", "T2", 2000, bookdb::Genre::Fiction, 4.9, 2};
+    bookdb::Book b3{"C", "T3", 2000, bookdb::Genre::Fiction, 3.0, 3};
 
     db.PushBack(b1);
     db.PushBack(b2);

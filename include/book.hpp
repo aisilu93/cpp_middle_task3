@@ -1,5 +1,7 @@
 #pragma once
 
+#include "heterogeneous_lookup.hpp"
+#include <flat_map>
 #include <format>
 #include <stdexcept>
 #include <string_view>
@@ -34,13 +36,13 @@ struct Book {
     double rating;
     int read_count;
 
-    constexpr Book(std::string_view _author, std::string_view _title, std::string_view _genre, int _year,
+    constexpr Book(std::string_view _title, std::string_view _author, int _year, std::string_view _genre,
                    double _rating, int _read_count)
         : author(_author), title(_title), year(_year), rating(_rating), read_count(_read_count) {
         genre = GenreFromString(_genre);
     }
 
-    constexpr Book(std::string_view _author, std::string_view _title, Genre _genre, int _year, double _rating,
+    constexpr Book(std::string_view _title, std::string_view _author, int _year, Genre _genre, double _rating,
                    int _read_count)
         : author(_author), title(_title), genre(_genre), year(_year), rating(_rating), read_count(_read_count) {};
 };
@@ -80,6 +82,38 @@ struct formatter<bookdb::Book, char> {
     auto format(const bookdb::Book &book, FormatContext &fc) const {
         return format_to(fc.out(), "\"{}\", {}, {}, {}, {}, {}", book.title, book.author, book.year, book.genre,
                          book.rating, book.read_count);
+    }
+
+    constexpr auto parse(format_parse_context &ctx) {
+        return ctx.begin();  // Просто игнорируем пользовательский формат
+    }
+};
+
+template <>
+struct formatter<std::flat_map<std::string_view, int, typename bookdb::TransparentStringLess>, char> {
+    template <typename FormatContext>
+    auto format(const std::flat_map<std::string_view, int, typename bookdb::TransparentStringLess> &fm,
+                FormatContext &fc) const {
+        auto out = fc.out();
+        for (const auto &[key, value] : fm)
+            out = format_to(out, "\"{}\": {} \n", key, value);
+        return out;
+    }
+
+    constexpr auto parse(format_parse_context &ctx) {
+        return ctx.begin();  // Просто игнорируем пользовательский формат
+    }
+};
+
+template <>
+struct formatter<std::flat_map<bookdb::Genre, double>, char> {
+    template <typename FormatContext>
+    auto format(const std::flat_map<bookdb::Genre, double> &fm, FormatContext &fc) const {
+        auto out = fc.out();
+        for (const auto &[genre, value] : fm)
+            out = format_to(out, "\"{}\": {}\n", genre, value);
+
+        return out;
     }
 
     constexpr auto parse(format_parse_context &ctx) {
